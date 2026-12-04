@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ontology-embedding-config
+  namespace: ontology-local
+  labels:
+    nexus.ai/component: ontology-local
+data:
+  LLM_EMBEDDING_PROVIDER: ollama
+  LLM_EMBEDDING_MODEL: nomic-embed-text
+  LLM_EMBEDDING_DIMENSIONS: "768"
+  OLLAMA_BASE_URL: http://ollama-embed-svc.ontology-local.svc.cluster.local:11434

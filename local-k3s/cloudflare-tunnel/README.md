@@ -9,8 +9,10 @@ Exposes product UIs on **local-cluster** via in-cluster `cloudflared`. TLS and D
 | `https://ontology.yourbrain.tech` | `http://ontology-local-frontend-svc.ontology-local.svc.cluster.local:8080` |
 | `https://simulator.yourbrain.tech` | `http://simulator-local-frontend-svc.simulator-local.svc.cluster.local:8080` |
 | `https://ai-engine.yourbrain.tech` | `http://ai-engine-local-frontend-svc.ai-engine-local.svc.cluster.local:8080` |
-| `https://sre.yourbrain.tech` | `http://nexus-sre-ui.nexus-sre.svc.cluster.local:80` (Helm: `local-k3s/nexus-sre-values-local.yaml`) |
-| `https://fde-training.yourbrain.tech` | `http://nexus-training-api.training-local.svc.cluster.local:8000` (`nexus-training/deploy/k8s/`) |
+| `https://sre.yourbrain.live` | `http://nexus-sre-local-frontend-svc.nexus-sre-local.svc.cluster.local:8080` (Helm: `local-k3s/nexus-sre-values-local-tunnel.yaml`) |
+| `https://sre.yourbrain.tech` | same as `.live` if routed to the tunnel above |
+| `https://fde-training.yourbrain.live` | `http://nexus-training-api.training-local.svc.cluster.local:8000` (`nexus-training/deploy/k8s/`) |
+| `https://fde.yourbrain.live` | S3/CloudFront UI (`nexus-training-website-root`; see `nexus-training/deploy/deploy-ui-s3.sh`) |
 
 Configure these as **Public Hostnames** on your tunnel in Cloudflare Zero Trust (HTTP to origin, no TLS verify needed for internal HTTP).
 

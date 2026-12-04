@@ -1,0 +1,64 @@
+# Local Ollama for Nexus Ontology Knowledge Processor embeddings (768-dim nomic-embed-text).
+#
+# Apply:
+#   kubectl --context local-cluster apply -f local-k3s/ollama-embeddings.yaml
+# Pull model (once):
+#   kubectl -n ontology-local exec deploy/ollama-embed -- ollama pull nomic-embed-text
+# Wire backend (after ontology-local-backend is running):
+#   kubectl --context local-cluster apply -f local-k3s/ontology-embedding-config.yaml
+#   ./local-k3s/patch-ontology-embedding-env.sh
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: ollama-embed-svc
+  namespace: ontology-local
+  labels:
+    app: ollama-embed
+spec:
+  selector:
+    app: ollama-embed
+  ports:
+    - name: http
+      port: 11434
+      targetPort: 11434
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ollama-embed
+  namespace: ontology-local
+  labels:
+    app: ollama-embed
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ollama-embed
+  template:
+    metadata:
+      labels:
+        app: ollama-embed
+    spec:
+      containers:
+        - name: ollama
+          image: ollama/ollama:latest
+          ports:
+            - containerPort: 11434
+              name: http
+          env:
+            - name: OLLAMA_HOST
+              value: "0.0.0.0:11434"
+          resources:
+            requests:
+              cpu: "250m"
+              memory: 1Gi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+          volumeMounts:
+            - name: ollama-models
+              mountPath: /root/.ollama
+      volumes:
+        - name: ollama-models
+          emptyDir: {}
