@@ -49,13 +49,15 @@ spec:
           env:
             - name: OLLAMA_HOST
               value: "0.0.0.0:11434"
+            - name: OLLAMA_NUM_PARALLEL
+              value: "1"
           resources:
             requests:
               cpu: "250m"
-              memory: 1Gi
+              memory: 2Gi
             limits:
               cpu: "2"
-              memory: 4Gi
+              memory: 6Gi
           volumeMounts:
             - name: ollama-models
               mountPath: /root/.ollama

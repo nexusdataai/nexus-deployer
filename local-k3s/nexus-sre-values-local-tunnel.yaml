@@ -14,6 +14,9 @@ backend:
     limits: { cpu: 1000m, memory: 1Gi }
   postgres:
     dsn: "postgresql+asyncpg://nexus:nexus@pgvector-svc.nexus-local.svc.cluster.local:5432/nexus_sre"
+    adminDatabase: ontology_cp
+    migrations:
+      enabled: true
   env:
     NEXUS_ENV: dev
     NEXUS_LOG_LEVEL: INFO

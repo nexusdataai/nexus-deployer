@@ -267,6 +267,19 @@ CAPABILITY_BUCKETS: Dict[str, List[str]] = {
         "warehouse",
     ],
     "ai-engine": ["journey-logs", "journey-reports"],
+    "simulator": [
+        "solution-results",
+        "journey-logs",
+        "journey-reports",
+        "external-simulator",
+        "wxcc-simulator",
+        "sfdc-simulator",
+        "oracle-erp-simulator",
+        "sap-simulator",
+        "mimir-blocks",
+        "athena-results",
+        "warehouse",
+    ],
 }
 
 

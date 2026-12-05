@@ -67,7 +67,8 @@ spec:
 
   postgres:
     enabled: true
-    image: "pgvector/pgvector:pg16"
+    # pgvector + Apache AGE (required for enterprise_onto graph load / hybrid RAG)
+    image: "nexus-sre-postgres:latest"
     storageSize: 2Gi
     database: ontology_cp
     user: nexus

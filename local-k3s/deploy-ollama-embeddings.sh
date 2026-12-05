@@ -12,7 +12,11 @@ kubectl --kubeconfig "$KUBECONFIG" --context "$CTX" -n ontology-local rollout st
 echo "Pulling nomic-embed-text (may take a few minutes on first run)..."
 kubectl --kubeconfig "$KUBECONFIG" --context "$CTX" -n ontology-local exec deploy/ollama-embed -- ollama pull nomic-embed-text
 
+echo "Pulling qwen2.5:3b-instruct for Copilot chat (first run may take several minutes)..."
+kubectl --kubeconfig "$KUBECONFIG" --context "$CTX" -n ontology-local exec deploy/ollama-embed -- ollama pull qwen2.5:3b-instruct
+
 "${SCRIPT_DIR}/patch-ontology-embedding-env.sh"
+"${SCRIPT_DIR}/patch-ontology-ollama-chat-env.sh"
 
 echo "Done. Verify from ontology pod:"
 echo "  kubectl -n ontology-local exec deploy/ontology-local-backend -- python3 -c \"from src.services.control_plane.embedding_service import EmbeddingService; s=EmbeddingService(); print(len(s.embed_text('ping')))\""

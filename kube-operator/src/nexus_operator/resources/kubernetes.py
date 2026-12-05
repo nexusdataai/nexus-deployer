@@ -18,6 +18,37 @@ from ..utils.naming import ResourceNaming
 logger = logging.getLogger(__name__)
 
 
+def _simulator_plugin_bucket_naming(
+    naming: ResourceNaming,
+    local_emulation: Optional[Dict[str, Any]],
+) -> ResourceNaming:
+    """Local K3s provisions MinIO buckets under ontology-local-*; simulator pods share them."""
+    if local_emulation and naming.capability_name == "simulator":
+        account_id = local_emulation.get("account_id", "000000000000")
+        return ResourceNaming("ontology", naming.environment, account_id)
+    return naming
+
+
+def _simulator_plugin_bucket_env(
+    naming: ResourceNaming,
+    local_emulation: Optional[Dict[str, Any]],
+) -> list:
+    pn = _simulator_plugin_bucket_naming(naming, local_emulation)
+    return [
+        client.V1EnvVar(name="WXCC_SIMULATOR_BUCKET", value=pn.wxcc_simulator_bucket()),
+        client.V1EnvVar(name="WXCC_SIMULATOR_PREFIX", value="wxcc-simulator"),
+        client.V1EnvVar(name="SFDC_SIMULATOR_BUCKET", value=pn.sfdc_simulator_bucket()),
+        client.V1EnvVar(name="SFDC_SIMULATOR_PREFIX", value="sfdc-simulator"),
+        client.V1EnvVar(name="ORACLE_ERP_SIMULATOR_BUCKET", value=pn.oracle_erp_simulator_bucket()),
+        client.V1EnvVar(name="ORACLE_ERP_SIMULATOR_PREFIX", value="oracle-erp-simulator"),
+        client.V1EnvVar(name="SAP_SIMULATOR_BUCKET", value=pn.sap_simulator_bucket()),
+        client.V1EnvVar(name="SAP_SIMULATOR_PREFIX", value="sap-simulator"),
+        client.V1EnvVar(name="EXTERNAL_SIMULATOR_BUCKET", value=pn.external_simulator_bucket()),
+        client.V1EnvVar(name="EXTERNAL_SIMULATOR_PREFIX", value="external-simulator"),
+        client.V1EnvVar(name="SIMULATOR_PLUGIN_S3_CAPABILITY", value=pn.capability_name),
+    ]
+
+
 class KubernetesResourceCreator:
     """Creates Kubernetes resources for Nexus capability deployments."""
 
@@ -579,7 +610,14 @@ class KubernetesResourceCreator:
                 ),
                 client.V1EnvVar(name="SIMULATOR_UI_URL", value=sim_ui),
             ])
-        
+
+        if naming.capability_name == "simulator":
+            env_vars.extend(_simulator_plugin_bucket_env(naming, local_emulation))
+            logger.info(
+                "Simulator plugin S3 buckets configured (external=%s)",
+                _simulator_plugin_bucket_naming(naming, local_emulation).external_simulator_bucket(),
+            )
+
         # Backend health probes: ontology cold-start vs ai-engine / local fast path
         if is_worker:
             worker_port = 8081

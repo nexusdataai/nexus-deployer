@@ -1,0 +1,20 @@
+# Copilot / ReAct chat via shared Ollama (OpenAI-compatible /v1).
+# Apply with patch-ontology-ollama-chat-env.sh after ontology-local-backend exists.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ontology-chat-config
+  namespace: ontology-local
+data:
+  LLM_CHAT_PROVIDER: ollama
+  LLM_CHAT_MODEL: qwen2.5:3b-instruct
+  LLM_API_KEY: ollama
+  OLLAMA_BASE_URL: http://ollama-embed-svc.ontology-local.svc.cluster.local:11434
+  # Knowledge Processor LLM enrichment stays on TokenPlus when these are set in Secrets/SSM:
+  LLM_ENRICH_CONNECTION_MODE: gateway
+  LLM_OLLAMA_NUM_PREDICT: "384"
+  LLM_OLLAMA_MAX_AGENT_STEPS: "5"
+  # RAG / search_enterprise_knowledge (same Ollama host as chat)
+  LLM_EMBEDDING_PROVIDER: ollama
+  LLM_EMBEDDING_MODEL: nomic-embed-text
+  LLM_EMBEDDING_DIMENSIONS: "768"
