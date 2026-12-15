@@ -3,6 +3,10 @@ global:
   storageClass: local-path
 
 minio:
+  # MinIO CE is source-only since Oct 2025; official minio/minio on Docker Hub is gone.
+  # Community rebuilds: ghcr.io/coollabsio/minio (or coollabsio/minio on Docker Hub).
+  image: ghcr.io/coollabsio/minio:RELEASE.2025-10-15T17-29-55Z
+  imagePullPolicy: IfNotPresent
   persistence:
     size: 200Gi
 
