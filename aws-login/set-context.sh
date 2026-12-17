@@ -298,7 +298,7 @@ nexus_kube_env_init "$SCRIPT_DIR"
 if [[ "$SEL_AUTH" == "local" ]]; then
     echo "Connecting to local K3s cluster..."
     if ! nexus_local_k3s_refresh_kubeconfig "$SEL_CLUSTER" "$SEL_CTX"; then
-        exit 1
+        if [[ "$SOURCE_MODE" -eq 1 ]]; then return 1; else exit 1; fi
     fi
     nexus_kubectl_use_context "$SEL_CTX" "$SEL_NAMESPACE"
 
@@ -324,7 +324,7 @@ if [[ "$SEL_AUTH" == "local" ]]; then
 
     if [[ "$EXPORT_MODE" -eq 1 ]]; then
         cat "${SCRIPT_DIR}/.active-env"
-        exit 0
+        if [[ "$SOURCE_MODE" -eq 1 ]]; then return 0; else exit 0; fi
     fi
 
     echo ""
@@ -355,7 +355,7 @@ if [[ "$SEL_AUTH" == "local" ]]; then
     echo "  kubectl get pods -n ${SEL_NAMESPACE}"
     echo "  cd ../local-k3s && ./deploy-local-aws-stack.sh --kube-context ${SEL_CTX}"
     echo ""
-    exit 0
+    if [[ "$SOURCE_MODE" -eq 1 ]]; then return 0; else exit 0; fi
 fi
 
 # Ensure profile-based auth is not overridden by stale env credentials.
@@ -434,7 +434,7 @@ export REGION="$SEL_REGION"
 
 if [[ "$EXPORT_MODE" -eq 1 ]]; then
     cat "${SCRIPT_DIR}/.active-env"
-    exit 0
+    if [[ "$SOURCE_MODE" -eq 1 ]]; then return 0; else exit 0; fi
 fi
 
 # Smoke checks

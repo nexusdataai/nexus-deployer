@@ -169,16 +169,23 @@ if [ "$DRY_RUN" = false ]; then
 fi
 
 LOCAL_K3S_IMAGES=false
-ACCOUNT_ID="$(nexus_aws_account_id)"
-if [ -z "$ACCOUNT_ID" ]; then
-    if { [ "${CLUSTER_NAME}" = "local-cluster" ] || [ "${DEPLOY_ENV}" = "local" ]; }; then
-        LOCAL_K3S_IMAGES=true
-        [ "$DRY_RUN" = false ] \
-            && dac_log_warn "No AWS credentials for ECR — building locally and importing into K3s"
-        ACCOUNT_ID="local"
-    elif [ "$DRY_RUN" = false ]; then
-        dac_log_fail "AWS credentials not available for ECR (run: aws sts get-caller-identity, or use --env local on K3s)"
-        exit 1
+if [ "${CLUSTER_NAME}" = "local-cluster" ]; then
+    LOCAL_K3S_IMAGES=true
+    ACCOUNT_ID="local"
+    [ "$DRY_RUN" = false ] \
+        && dac_log_info "local-cluster: images are built locally and imported into K3s (no ECR push)"
+else
+    ACCOUNT_ID="$(nexus_aws_account_id)"
+    if [ -z "$ACCOUNT_ID" ]; then
+        if [ "${DEPLOY_ENV}" = "local" ]; then
+            LOCAL_K3S_IMAGES=true
+            [ "$DRY_RUN" = false ] \
+                && dac_log_warn "No AWS credentials for ECR — building locally and importing into K3s"
+            ACCOUNT_ID="local"
+        elif [ "$DRY_RUN" = false ]; then
+            dac_log_fail "AWS credentials not available for ECR (run: aws sts get-caller-identity, or use --env local on K3s)"
+            exit 1
+        fi
     fi
 fi
 export LOCAL_K3S_IMAGES

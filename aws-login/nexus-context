@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Convenience entrypoint next to set-context.sh (shell PATH, outside Claude Code).
+MONOREPO="$(cd "$(dirname "$0")/../.." && pwd)"
+exec bash "${MONOREPO}/nexus-claude-pulgin/nexus-engineering/scripts/nexus-context.sh" "$@"

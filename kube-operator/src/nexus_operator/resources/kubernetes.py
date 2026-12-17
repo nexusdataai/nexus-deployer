@@ -1780,8 +1780,9 @@ http {{
     def _nodeport_for_capability(self, naming: ResourceNaming, component: str) -> int:
         """Return a stable NodePort per capability to avoid collisions on local K3s."""
         ports_by_capability = {
-            "ai-engine": {"backend": 30800, "frontend": 30808},
-            "ontology": {"backend": 30801, "frontend": 30809},
+            # ontology-local already uses 30800/30808 on shared local K3s
+            "ontology": {"backend": 30800, "frontend": 30808},
+            "ai-engine": {"backend": 30801, "frontend": 30809},
             "simulator": {"backend": 30802, "frontend": 30810},
         }
         capability_ports = ports_by_capability.get(naming.capability_name, {})

@@ -41,8 +41,7 @@ spec:
     skipCognito: true
     skipIam: true
     skipSsmSecrets: true
-    # Match hosted env (yourbrain.live): enable registry probes / Flow Studio preview on K3s.
-    flowRuntimeExecution: true
+    # flowRuntimeExecution: true  # enable after operator CRD supports it (newer operator)
 
   dataServices:
     dynamodb:
