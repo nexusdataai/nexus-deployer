@@ -53,11 +53,25 @@ spec:
     enabled: true
     replicas: 1
     image: "__API_IMAGE__"
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "384Mi"
+      limits:
+        cpu: "500m"
+        memory: "1Gi"
 
   frontend:
     enabled: true
     replicas: 1
     image: "__UI_IMAGE__"
+    resources:
+      requests:
+        cpu: "50m"
+        memory: "128Mi"
+      limits:
+        cpu: "250m"
+        memory: "256Mi"
 
   bssmagic:
     enabled: false

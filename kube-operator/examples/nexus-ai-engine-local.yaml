@@ -56,11 +56,26 @@ spec:
     enabled: true
     replicas: 1
     image: "__API_IMAGE__"
+    # Slim requests: fit 3 job workers on single-node 4-vCPU K3s (see ontology/simulator local examples).
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "384Mi"
+      limits:
+        cpu: "500m"
+        memory: "1Gi"
 
   frontend:
     enabled: true
     replicas: 1
     image: "__UI_IMAGE__"
+    resources:
+      requests:
+        cpu: "50m"
+        memory: "128Mi"
+      limits:
+        cpu: "250m"
+        memory: "256Mi"
 
   bssmagic:
     enabled: false
@@ -76,7 +91,12 @@ spec:
 
   jobWorker:
     enabled: true
-    replicas: 1
+    replicas: 3
+    resources:
+      cpu: "200m"
+      memory: "512Mi"
+      cpuLimit: "1000m"
+      memoryLimit: "2Gi"
     autoscaling:
       enabled: false
       minReplicas: 1

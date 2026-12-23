@@ -53,11 +53,11 @@ spec:
               value: "1"
           resources:
             requests:
-              cpu: "250m"
-              memory: 2Gi
+              cpu: "100m"
+              memory: 1536Mi
             limits:
               cpu: "2"
-              memory: 6Gi
+              memory: 4Gi
           volumeMounts:
             - name: ollama-models
               mountPath: /root/.ollama

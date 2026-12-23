@@ -38,6 +38,9 @@ backend:
 
 ui:
   replicas: 1
+  resources:
+    requests: { cpu: 25m, memory: 64Mi }
+    limits: { cpu: 250m, memory: 128Mi }
 
 ingress:
   enabled: false

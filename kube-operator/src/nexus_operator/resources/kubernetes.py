@@ -18,6 +18,21 @@ from ..utils.naming import ResourceNaming
 logger = logging.getLogger(__name__)
 
 
+def _normalize_resource_spec(resources: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """Accept flat operator keys (cpu, cpuLimit) or CRD-style requests/limits."""
+    resources = dict(resources or {})
+    if "requests" in resources or "limits" in resources:
+        req = resources.get("requests") or {}
+        lim = resources.get("limits") or {}
+        return {
+            "cpu": req.get("cpu", "250m"),
+            "memory": req.get("memory", "512Mi"),
+            "cpuLimit": lim.get("cpu", "500m"),
+            "memoryLimit": lim.get("memory", "2Gi"),
+        }
+    return resources
+
+
 def _simulator_plugin_bucket_naming(
     naming: ResourceNaming,
     local_emulation: Optional[Dict[str, Any]],
@@ -315,7 +330,7 @@ class KubernetesResourceCreator:
         sa_name = naming.kubernetes_service_account()
         is_worker = component == "job-worker"
         
-        resources = resources or {}
+        resources = _normalize_resource_spec(resources)
         cpu_request = resources.get("cpu", "250m")
         memory_request = resources.get("memory", "512Mi")
         cpu_limit = resources.get("cpuLimit", "500m")
@@ -823,7 +838,7 @@ class KubernetesResourceCreator:
         local_emulation: Optional[Dict[str, str]] = None,
     ) -> str:
         """Deploy Redis Streams job worker (ai-engine only, same image as backend)."""
-        worker_resources = resources or {
+        worker_resources = _normalize_resource_spec(resources) or {
             "cpu": "500m",
             "memory": "1Gi",
             "cpuLimit": "2",
@@ -1378,7 +1393,7 @@ class KubernetesResourceCreator:
         service_name = naming.kubernetes_service("frontend")
         sa_name = naming.kubernetes_service_account()
         
-        resources = resources or {}
+        resources = _normalize_resource_spec(resources)
         cpu_request = resources.get("cpu", "250m")
         memory_request = resources.get("memory", "256Mi")
         cpu_limit = resources.get("cpuLimit", "500m")

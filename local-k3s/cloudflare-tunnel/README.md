@@ -69,6 +69,16 @@ The in-cluster origin is usually fine; the public error means Cloudflare is not 
 
 Frontends must forward `X-Forwarded-Proto: https` to backends (use `CF-Connecting-IP` on the origin hop) and rewrite backend redirects with `proxy_redirect http:// https://`. Without that, APIs redirect to `http://…` and the browser blocks mixed content. Redeploy frontends after updating nginx configs, or patch the frontend ConfigMaps and `kubectl rollout restart` the frontend Deployments.
 
+## If public sites show Cloudflare 502
+
+Product Deployments are often scaled to **0** when idle. Wake them:
+
+```bash
+./local-k3s/wake-local-products.sh
+```
+
+Then confirm `cloudflared` logs stop reporting `Unable to reach the origin service`.
+
 ## Deploy
 
 ```bash
