@@ -1,0 +1,79 @@
+# Nexus Telco Revup — local K3s (Revenue App / call analytics API + UI)
+#
+# Deploy:
+#   ./deploy-app-changes.sh revup --env local --all
+#
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: telco-revup-local
+  labels:
+    app.kubernetes.io/name: nexus-telco-revup
+    nexus.ai/capability: telco-revup
+    nexus.ai/environment: local
+---
+apiVersion: nexus.ai/v1
+kind: NexusCapability
+metadata:
+  name: telco-revup-local
+  namespace: telco-revup-local
+  labels:
+    app.kubernetes.io/name: nexus-telco-revup
+    nexus.ai/capability: telco-revup
+    nexus.ai/environment: local
+spec:
+  capabilityName: telco-revup
+  version: "0.1.0"
+  environment: local
+  region: us-east-1
+  enableCognito: false
+  deletionPolicy: Retain
+
+  localEmulation:
+    enabled: true
+    namespace: nexus-local
+    skipCognito: true
+    skipIam: true
+    skipSsmSecrets: true
+
+  dataServices:
+    dynamodb:
+      enabled: false
+    s3:
+      enabled: false
+    glue:
+      enabled: false
+
+  backend:
+    enabled: true
+    replicas: 1
+    image: "__API_IMAGE__"
+
+  frontend:
+    enabled: true
+    replicas: 1
+    image: "__UI_IMAGE__"
+
+  bssmagic:
+    enabled: false
+
+  postgres:
+    enabled: false
+
+  mimir:
+    enabled: false
+
+  redis:
+    enabled: false
+
+  ingress:
+    enabled: false
+
+  internalIngress:
+    enabled: false
+
+  hpa:
+    enabled: false
+
+  pdb:
+    enabled: false

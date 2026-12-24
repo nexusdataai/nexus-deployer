@@ -12,8 +12,9 @@ Same layout as **prod-tunnel** on `yourbrain.live`, but this cluster uses **nexu
 | `simulator.yourbrain.live` | `simulator.yourbrain.tech` | `http://simulator-local-frontend-svc.simulator-local.svc.cluster.local:8080` |
 | `ai-engine.yourbrain.live` | `ai-engine.yourbrain.tech` | `http://ai-engine-local-frontend-svc.ai-engine-local.svc.cluster.local:8080` |
 | `sre.yourbrain.live` | `sre.yourbrain.tech` | `http://nexus-sre-local-frontend-svc.nexus-sre-local.svc.cluster.local:8080` |
+| (Revup / Revenue App) | `revup.yourbrain.tech` | `http://telco-revup-local-frontend-svc.telco-revup-local.svc.cluster.local:8080` |
 
-In Zero Trust → **Routes** (or Public Hostnames), add all four rows for **Published application** or plain HTTP hostname routing. Each DNS name must be a **proxied CNAME** to `<tunnel-id>.cfargotunnel.com` (not a bare A record).
+In Zero Trust → **Routes** (or Public Hostnames), add all five rows for **Published application** or plain HTTP hostname routing. Each DNS name must be a **proxied CNAME** to `<tunnel-id>.cfargotunnel.com` (not a bare A record).
 
 Bulk DNS + ingress (API token required):
 

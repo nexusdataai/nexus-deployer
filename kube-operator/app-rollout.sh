@@ -57,6 +57,8 @@ AI_ENGINE_API_VERSION=""
 AI_ENGINE_UI_VERSION=""
 ONTOLOGY_API_VERSION=""
 ONTOLOGY_UI_VERSION=""
+REVUP_API_VERSION=""
+REVUP_UI_VERSION=""
 SIMULATOR_VERSION=""
 ROLLBACK_MODE=0
 ROLLBACK_TO_VERSION=""
@@ -98,6 +100,8 @@ while [ $# -gt 0 ]; do
         --ai-engine-ui-version)  AI_ENGINE_UI_VERSION="$2"; shift 2 ;;
         --ontology-api-version) ONTOLOGY_API_VERSION="$2"; shift 2 ;;
         --ontology-ui-version)  ONTOLOGY_UI_VERSION="$2"; shift 2 ;;
+        --telco-revup-api-version) REVUP_API_VERSION="$2"; shift 2 ;;
+        --telco-revup-ui-version)  REVUP_UI_VERSION="$2"; shift 2 ;;
         --simulator-version)    SIMULATOR_VERSION="$2"; shift 2 ;;
         --simulator-api-version) SIMULATOR_API_VERSION="$2"; shift 2 ;;
         --simulator-ui-version)  SIMULATOR_UI_VERSION="$2"; shift 2 ;;
@@ -165,7 +169,7 @@ Ordering (when rolling out multiple):
 EOF
             exit 0
             ;;
-        frontend|backend|bssmagic|all|sre-backend|sre-ui|sre-postgres|sre-all|ai-engine-api|ai-engine-worker|ai-engine-ui|ai-engine-all|ontology-api|ontology-ui|ontology-all|simulator|simulator-api|simulator-ui|simulator-all)
+        frontend|backend|bssmagic|all|sre-backend|sre-ui|sre-postgres|sre-all|ai-engine-api|ai-engine-worker|ai-engine-ui|ai-engine-all|ontology-api|ontology-ui|ontology-all|telco-revup-api|telco-revup-ui|telco-revup-all|simulator|simulator-api|simulator-ui|simulator-all)
             COMPONENTS="${COMPONENTS} $1"; shift ;;
         *)
             echo "Unknown option: $1"; exit 1 ;;
@@ -186,6 +190,8 @@ PACKAGED_SRE_UI_TAG=""
 PACKAGED_SRE_POSTGRES_TAG=""
 PACKAGED_ONTOLOGY_API_TAG=""
 PACKAGED_ONTOLOGY_UI_TAG=""
+PACKAGED_REVUP_API_TAG=""
+PACKAGED_REVUP_UI_TAG=""
 PACKAGED_SIMULATOR_TAG=""
 _NEXUS_VERSIONS="${SCRIPT_DIR}/images/nexus/versions.env"
 if [ -f "$_NEXUS_VERSIONS" ]; then
@@ -218,7 +224,12 @@ if [ -f "$_SIMULATOR_VERSIONS" ]; then
     PACKAGED_SIMULATOR_API_TAG=$(. "$_SIMULATOR_VERSIONS" >/dev/null 2>&1; echo "${SIMULATOR_API_TAG:-${SIMULATOR_TAG:-}}")
     PACKAGED_SIMULATOR_UI_TAG=$(. "$_SIMULATOR_VERSIONS" >/dev/null 2>&1; echo "${SIMULATOR_UI_TAG:-}")
 fi
-unset _NEXUS_VERSIONS _BSS_VERSIONS _AI_ENGINE_VERSIONS _SRE_VERSIONS _ONTOLOGY_VERSIONS _SIMULATOR_VERSIONS
+_REVUP_VERSIONS="${SCRIPT_DIR}/images/nexus-telco-revup/versions.env"
+if [ -f "$_REVUP_VERSIONS" ]; then
+    PACKAGED_REVUP_API_TAG=$(. "$_REVUP_VERSIONS" >/dev/null 2>&1; echo "${REVUP_API_TAG:-}")
+    PACKAGED_REVUP_UI_TAG=$(. "$_REVUP_VERSIONS" >/dev/null 2>&1; echo "${REVUP_UI_TAG:-}")
+fi
+unset _NEXUS_VERSIONS _BSS_VERSIONS _AI_ENGINE_VERSIONS _SRE_VERSIONS _ONTOLOGY_VERSIONS _REVUP_VERSIONS _SIMULATOR_VERSIONS
 
 # Expand "all" / "sre-all" / "ai-engine-all" into ordered lists.
 #
@@ -231,6 +242,7 @@ case "$COMPONENTS" in
     *sre-all*)        COMPONENTS="sre-postgres sre-backend sre-ui" ;;
     *ai-engine-all*)  COMPONENTS="ai-engine-api ai-engine-worker ai-engine-ui" ;;
     *ontology-all*)  COMPONENTS="ontology-api ontology-ui" ;;
+    *telco-revup-all*) COMPONENTS="telco-revup-api telco-revup-ui" ;;
     *simulator-all*) COMPONENTS="simulator-api simulator-ui" ;;
     *all*)            COMPONENTS="bssmagic backend frontend" ;;
 esac
@@ -250,6 +262,8 @@ resource_name() {
         ai-engine-ui)    echo "nexus-ai-engine-ui" ;;
         ontology-api)    echo "${CAPABILITY}-${ENV}-backend" ;;
         ontology-ui)     echo "${CAPABILITY}-${ENV}-frontend" ;;
+        telco-revup-api) echo "${CAPABILITY}-${ENV}-backend" ;;
+        telco-revup-ui)  echo "${CAPABILITY}-${ENV}-frontend" ;;
         simulator|simulator-api) echo "${CAPABILITY}-${ENV}-backend" ;;
         simulator-ui)    echo "${CAPABILITY}-${ENV}-frontend" ;;
         *)               echo "${CAPABILITY}-${ENV}-${1}" ;;
@@ -276,6 +290,8 @@ ecr_repo() {
         ai-engine-ui)    echo "nexus-ai-engine-ui" ;;
         ontology-api)    echo "nexus-ontology-api" ;;
         ontology-ui)     echo "nexus-ontology-ui" ;;
+        telco-revup-api) echo "nexus-telco-revup-api" ;;
+        telco-revup-ui)  echo "nexus-telco-revup-ui" ;;
         simulator|simulator-api) echo "nexus-simulator-api" ;;
         simulator-ui)    echo "nexus-simulator-ui" ;;
     esac
@@ -294,6 +310,8 @@ container_name() {
         ai-engine-ui)    echo "ui" ;;
         ontology-api)    echo "backend" ;;
         ontology-ui)     echo "frontend" ;;
+        telco-revup-api) echo "server" ;;
+        telco-revup-ui)  echo "ui" ;;
         simulator|simulator-api) echo "backend" ;;
         simulator-ui)    echo "frontend" ;;
     esac
@@ -312,6 +330,8 @@ health_check_cmd() {
         ai-engine-ui)    echo "wget -qO- --timeout=5 http://127.0.0.1:8080/ >/dev/null 2>&1" ;;
         ontology-api)    echo "curl -sf --max-time 5 http://127.0.0.1:8000/health" ;;
         ontology-ui)     echo "wget -qO- --timeout=5 http://127.0.0.1:8080/ >/dev/null 2>&1" ;;
+        telco-revup-api) echo "curl -sf --max-time 5 http://127.0.0.1:8000/health" ;;
+        telco-revup-ui)  echo "wget -qO- --timeout=5 http://127.0.0.1:8080/ >/dev/null 2>&1" ;;
         simulator|simulator-api) echo "curl -sf --max-time 5 http://127.0.0.1:8000/health" ;;
         simulator-ui)    echo "wget -qO- --timeout=5 http://127.0.0.1:8080/ >/dev/null 2>&1" ;;
     esac
@@ -330,6 +350,8 @@ target_version_for() {
         ai-engine-ui)    _tv="${AI_ENGINE_UI_VERSION:-${TARGET_VERSION}}" ;;
         ontology-api)    _tv="${ONTOLOGY_API_VERSION:-${TARGET_VERSION}}" ;;
         ontology-ui)     _tv="${ONTOLOGY_UI_VERSION:-${TARGET_VERSION}}" ;;
+        telco-revup-api) _tv="${REVUP_API_VERSION:-${TARGET_VERSION}}" ;;
+        telco-revup-ui)  _tv="${REVUP_UI_VERSION:-${TARGET_VERSION}}" ;;
         simulator|simulator-api) _tv="${SIMULATOR_API_VERSION:-${SIMULATOR_VERSION:-${TARGET_VERSION}}}" ;;
         simulator-ui)    _tv="${SIMULATOR_UI_VERSION:-${TARGET_VERSION}}" ;;
         *)               _tv="" ;;
@@ -357,6 +379,8 @@ target_version_for() {
         sre-postgres)   [ -n "$PACKAGED_SRE_POSTGRES_TAG" ]   && { echo "$PACKAGED_SRE_POSTGRES_TAG";   return; } ;;
         ontology-api)   [ -n "$PACKAGED_ONTOLOGY_API_TAG" ]   && { echo "$PACKAGED_ONTOLOGY_API_TAG";   return; } ;;
         ontology-ui)    [ -n "$PACKAGED_ONTOLOGY_UI_TAG" ]    && { echo "$PACKAGED_ONTOLOGY_UI_TAG";    return; } ;;
+        telco-revup-api) [ -n "$PACKAGED_REVUP_API_TAG" ]     && { echo "$PACKAGED_REVUP_API_TAG";      return; } ;;
+        telco-revup-ui)  [ -n "$PACKAGED_REVUP_UI_TAG" ]      && { echo "$PACKAGED_REVUP_UI_TAG";       return; } ;;
         simulator|simulator-api)
             [ -n "$PACKAGED_SIMULATOR_API_TAG" ] && { echo "$PACKAGED_SIMULATOR_API_TAG"; return; }
             [ -n "$PACKAGED_SIMULATOR_TAG" ] && { echo "$PACKAGED_SIMULATOR_TAG"; return; }
@@ -421,6 +445,8 @@ component_label() {
         ai-engine-ui)  echo "AI Engine UI" ;;
         ontology-api) echo "Ontology API" ;;
         ontology-ui)  echo "Ontology UI" ;;
+        telco-revup-api) echo "Telco Revup API" ;;
+        telco-revup-ui)  echo "Telco Revup UI" ;;
         simulator)    echo "Simulator" ;;
         *)             echo "$1" ;;
     esac

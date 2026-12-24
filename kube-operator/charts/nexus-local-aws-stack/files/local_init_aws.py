@@ -233,10 +233,22 @@ _ONTOLOGY_TABLES = [
     "health",
 ]
 
+_TELCO_REVUP_TABLES = [
+    "transformation-system",
+    "license",
+    "wxcc-task-tracking",
+    "sessions",
+    "audit-log",
+    "diagnostics",
+    "health",
+]
+
 CAPABILITY_TABLES: Dict[str, List[str]] = {
     "ontology": _ONTOLOGY_TABLES,
     "nexus-ai": _ONTOLOGY_TABLES,
     "ai-engine": ["journeys", "executions", "prompts", "dlq"],
+    "telco-revup": _TELCO_REVUP_TABLES,
+    "revup": _TELCO_REVUP_TABLES,
 }
 
 CAPABILITY_BUCKETS: Dict[str, List[str]] = {
@@ -278,6 +290,24 @@ CAPABILITY_BUCKETS: Dict[str, List[str]] = {
         "oracle-erp-simulator",
         "sap-simulator",
         "mimir-blocks",
+        "athena-results",
+        "warehouse",
+    ],
+    "telco-revup": [
+        "journey-logs",
+        "journey-reports",
+        "wxcc-simulator",
+        "wxcc-recordings",
+        "call-data",
+        "athena-results",
+        "warehouse",
+    ],
+    "revup": [
+        "journey-logs",
+        "journey-reports",
+        "wxcc-simulator",
+        "wxcc-recordings",
+        "call-data",
         "athena-results",
         "warehouse",
     ],

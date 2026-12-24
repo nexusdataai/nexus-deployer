@@ -480,9 +480,20 @@ class KubernetesResourceCreator:
                     name="S3_JOURNEY_REPORTS_BUCKET",
                     value=naming.journey_reports_bucket(),
                 ),
-                client.V1EnvVar(name="WXCC_SIMULATOR_BASE_URL", value="http://localhost:8000/api/v1/simulator"),
                 client.V1EnvVar(name="WXCC_SIMULATOR_ENABLED", value="true"),
             ]
+            if naming.capability_name == "ontology":
+                _sim_ns = f"simulator-{naming.environment}"
+                _sim_api = f"http://simulator-{naming.environment}-backend-svc-internal.{_sim_ns}.svc.cluster.local:8000/api/v1/simulator"
+                env_vars.append(client.V1EnvVar(name="WXCC_SIMULATOR_BASE_URL", value=_sim_api))
+            elif naming.capability_name in ("telco-revup", "revup"):
+                _sim_ns = f"simulator-{naming.environment}"
+                _sim_api = f"http://simulator-{naming.environment}-backend-svc-internal.{_sim_ns}.svc.cluster.local:8000/api/v1/simulator"
+                env_vars.append(client.V1EnvVar(name="WXCC_SIMULATOR_BASE_URL", value=_sim_api))
+            else:
+                env_vars.append(
+                    client.V1EnvVar(name="WXCC_SIMULATOR_BASE_URL", value="http://localhost:8000/api/v1/simulator")
+                )
             if not skip_ssm:
                 env_vars.insert(
                     6,
@@ -1799,6 +1810,8 @@ http {{
             "ontology": {"backend": 30800, "frontend": 30808},
             "ai-engine": {"backend": 30801, "frontend": 30809},
             "simulator": {"backend": 30802, "frontend": 30810},
+            "telco-revup": {"backend": 30803, "frontend": 30811},
+            "revup": {"backend": 30803, "frontend": 30811},
         }
         capability_ports = ports_by_capability.get(naming.capability_name, {})
         if component in capability_ports:

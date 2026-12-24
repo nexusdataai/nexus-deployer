@@ -25,6 +25,7 @@ declare -A ORIGINS=(
   [simulator]="http://simulator-local-frontend-svc.simulator-local.svc.cluster.local:8080"
   [ai-engine]="http://ai-engine-local-frontend-svc.ai-engine-local.svc.cluster.local:8080"
   [sre]="http://nexus-sre-local-frontend-svc.nexus-sre-local.svc.cluster.local:8080"
+  [revup]="http://telco-revup-local-frontend-svc.telco-revup-local.svc.cluster.local:8080"
 )
 
 ORIGIN_SERVICE="${TUNNEL_ORIGIN:-${ORIGINS[$HOST_SHORT]:-}}"

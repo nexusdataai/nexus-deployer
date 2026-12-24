@@ -25,6 +25,8 @@ add_alias "$(lookup_svc_ip simulator-local simulator-local-frontend-svc)" \
   "simulator-local-frontend-svc.simulator-local.svc.cluster.local"
 add_alias "$(lookup_svc_ip nexus-sre-local nexus-sre-local-frontend-svc)" \
   "nexus-sre-local-frontend-svc.nexus-sre-local.svc.cluster.local"
+add_alias "$(lookup_svc_ip telco-revup-local telco-revup-local-frontend-svc)" \
+  "telco-revup-local-frontend-svc.telco-revup-local.svc.cluster.local"
 
 if [[ ${#ALIASES[@]} -eq 0 ]]; then
   echo "No frontend ClusterIPs found — deploy capabilities first." >&2

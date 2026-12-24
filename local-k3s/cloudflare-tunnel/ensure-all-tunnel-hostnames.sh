@@ -3,7 +3,7 @@
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ZONE="${CLOUDFLARE_ZONE:-yourbrain.tech}"
-HOSTS=(ontology simulator ai-engine sre)
+HOSTS=(ontology simulator ai-engine sre revup)
 FAIL=0
 for h in "${HOSTS[@]}"; do
   echo "========== ${h}.${ZONE} =========="

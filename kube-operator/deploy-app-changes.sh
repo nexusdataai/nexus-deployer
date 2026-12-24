@@ -126,7 +126,7 @@ while [ $# -gt 0 ]; do
         --conservative-rollout) FAST_ROLLOUT=false; shift ;;
         --dry-run)         DRY_RUN=true; shift ;;
         --help|-h)         show_help; exit 0 ;;
-        nexus-ai|ai-engine|nexus-ai-engine|sre|nexus-sre|ontology|nexus-ontology|simulator|nexus-simulator|training|nexus-training|fde-training)
+        nexus-ai|ai-engine|nexus-ai-engine|sre|nexus-sre|ontology|nexus-ontology|revup|telco-revup|nexus-telco-revup|simulator|nexus-simulator|training|nexus-training|fde-training)
             PRODUCT="$1"; shift ;;
         *)
             dac_log_fail "Unknown option: $1"
@@ -200,6 +200,12 @@ fi
 
 if [ "$LOCAL_K3S_IMAGES" = true ] && [ "$PRODUCT" = "ontology" ] && [ "$DEPLOY_ENV" != "local" ]; then
     dac_log_warn "local-cluster uses ontology-local — remapping --env ${DEPLOY_ENV} → local"
+    DEPLOY_ENV=local
+    dac_load_product "$PRODUCT" || exit 1
+fi
+
+if [ "$LOCAL_K3S_IMAGES" = true ] && [ "$PRODUCT" = "revup" ] && [ "$DEPLOY_ENV" != "local" ]; then
+    dac_log_warn "local-cluster uses telco-revup-local — remapping --env ${DEPLOY_ENV} → local"
     DEPLOY_ENV=local
     dac_load_product "$PRODUCT" || exit 1
 fi
@@ -366,6 +372,9 @@ if [ "$SKIP_ROLLOUT" = false ]; then
     fi
     if [ "$LOCAL_K3S_IMAGES" = true ] && [ "$PRODUCT" = "ontology" ]; then
         dac_ensure_local_ontology_workloads "${COMP_TAG[api]:-}" "${COMP_TAG[ui]:-}" || exit 1
+    fi
+    if [ "$LOCAL_K3S_IMAGES" = true ] && [ "$PRODUCT" = "revup" ]; then
+        dac_ensure_local_revup_workloads "${COMP_TAG[api]:-}" "${COMP_TAG[ui]:-}" || exit 1
     fi
     if [ "$LOCAL_K3S_IMAGES" = true ] && [ "$PRODUCT" = "simulator" ]; then
         dac_ensure_local_simulator_workloads "${COMP_TAG[api]:-}" "${COMP_TAG[ui]:-}" || exit 1

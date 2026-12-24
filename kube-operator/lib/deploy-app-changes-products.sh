@@ -22,6 +22,7 @@ dac_normalize_product() {
         ai-engine|nexus-ai-engine)     echo "ai-engine" ;;
         sre|nexus-sre)                 echo "sre" ;;
         ontology|nexus-ontology)       echo "ontology" ;;
+        revup|telco-revup|nexus-telco-revup) echo "revup" ;;
         simulator|nexus-simulator)       echo "simulator" ;;
         training|nexus-training|fde-training) echo "training" ;;
         *)                             echo "$1" ;;
@@ -29,7 +30,7 @@ dac_normalize_product() {
 }
 
 dac_list_products() {
-    echo "nexus-ai ai-engine sre ontology simulator training"
+    echo "nexus-ai ai-engine sre ontology revup simulator training"
 }
 
 dac_load_product() {
@@ -110,6 +111,21 @@ dac_load_product() {
             DAC_COMPONENTS=(
                 "api|${_tr}|backend/VERSION|nexus-training-api|nexus-training-api|training-api|--training-api-version|training-${DEPLOY_ENV}-backend|deployment||TRAINING_API_TAG|TRAINING_API_VERSION|backend/Dockerfile"
                 "ui|${_tr}/frontend|VERSION|nexus-training-ui|nexus-training-ui|training-ui|--training-ui-version|training-${DEPLOY_ENV}-frontend|deployment||TRAINING_UI_TAG|TRAINING_UI_VERSION|Dockerfile"
+            )
+            ;;
+        revup)
+            DAC_PRODUCT_LABEL="Nexus Telco Revup (API + UI)"
+            DAC_IMAGES_DIR="${SCRIPT_DIR}/images/nexus-telco-revup"
+            DAC_DESCRIPTOR="${SCRIPT_DIR}/examples/nexus-telco-revup-local.yaml"
+            DAC_ROLLOUT_ARGS=(--capability telco-revup)
+            case "$DEPLOY_ENV" in
+                prod)  DAC_NAMESPACE="telco-revup-prod" ;;
+                *)     DAC_NAMESPACE="telco-revup-${DEPLOY_ENV}" ;;
+            esac
+            local _rv="${REVUP_DIR:-${NEXUS_ROOT}/nexus-telco-revup}"
+            DAC_COMPONENTS=(
+                "api|${_rv}/backend|VERSION|nexus-telco-revup-api|nexus-telco-revup-api|telco-revup-api|--telco-revup-api-version|telco-revup-${DEPLOY_ENV}-backend|deployment||REVUP_API_TAG|REVUP_API_VERSION"
+                "ui|${_rv}/frontend|VERSION|nexus-telco-revup-ui|nexus-telco-revup-ui|telco-revup-ui|--telco-revup-ui-version|telco-revup-${DEPLOY_ENV}-frontend|deployment|docs|REVUP_UI_TAG|REVUP_UI_VERSION"
             )
             ;;
         simulator)

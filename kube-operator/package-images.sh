@@ -49,6 +49,7 @@ OPERATOR_OUTPUT="${SCRIPT_DIR}/images/operator"
 SRE_OUTPUT="${SCRIPT_DIR}/images/nexus-sre"
 AI_ENGINE_OUTPUT="${SCRIPT_DIR}/images/nexus-ai-engine"
 ONTOLOGY_OUTPUT="${SCRIPT_DIR}/images/nexus-ontology"
+REVUP_OUTPUT="${SCRIPT_DIR}/images/nexus-telco-revup"
 
 BACKEND_IMAGE="ai-job-engine:latest"
 FRONTEND_IMAGE="nexus-ui:latest"
@@ -61,6 +62,8 @@ AI_ENGINE_API_IMAGE="nexus-ai-engine-api:latest"
 AI_ENGINE_UI_IMAGE="nexus-ai-engine-ui:latest"
 ONTOLOGY_API_IMAGE="nexus-ontology-api:latest"
 ONTOLOGY_UI_IMAGE="nexus-ontology-ui:latest"
+REVUP_API_IMAGE="nexus-telco-revup-api:latest"
+REVUP_UI_IMAGE="nexus-telco-revup-ui:latest"
 
 SKIP_BSSMAGIC=false
 ONLY_BSSMAGIC=false
@@ -84,6 +87,11 @@ SKIP_ONTOLOGY_API=false
 ONLY_ONTOLOGY=false
 ONLY_ONTOLOGY_API=false
 ONLY_ONTOLOGY_UI=false
+SKIP_REVUP=true
+SKIP_REVUP_API=false
+ONLY_REVUP=false
+ONLY_REVUP_API=false
+ONLY_REVUP_UI=false
 
 # Parse arguments (before resolving dirs, so --only-bssmagic can skip missing dirs)
 while [[ $# -gt 0 ]]; do
@@ -118,6 +126,12 @@ while [[ $# -gt 0 ]]; do
         --only-ontology-images) ONLY_ONTOLOGY=true; SKIP_ONTOLOGY=false; shift ;;
         --with-ontology-images) SKIP_ONTOLOGY=false; shift ;;
         --skip-ontology-api) SKIP_ONTOLOGY_API=true; shift ;;
+        --revup-dir)           REVUP_DIR="$2"; shift 2 ;;
+        --only-revup-api)      ONLY_REVUP_API=true; SKIP_REVUP=false; shift ;;
+        --only-revup-ui)       ONLY_REVUP_UI=true; SKIP_REVUP=false; shift ;;
+        --only-revup-images)   ONLY_REVUP=true; SKIP_REVUP=false; shift ;;
+        --with-revup-images)   SKIP_REVUP=false; shift ;;
+        --skip-revup-api)      SKIP_REVUP_API=true; shift ;;
         --help|-h)
             echo "Usage: $0 [OPTIONS]"
             echo ""
@@ -177,6 +191,7 @@ done
 SRE_MODE=false
 AI_ENGINE_MODE=false
 ONTOLOGY_MODE=false
+REVUP_MODE=false
 if [ "$ONLY_SRE" = true ] || [ "$ONLY_SRE_BACKEND" = true ] || [ "$ONLY_SRE_UI" = true ] || [ "$ONLY_SRE_POSTGRES" = true ]; then
     SRE_MODE=true
 fi
@@ -186,8 +201,11 @@ fi
 if [ "$ONLY_ONTOLOGY" = true ] || [ "$ONLY_ONTOLOGY_API" = true ] || [ "$ONLY_ONTOLOGY_UI" = true ]; then
     ONTOLOGY_MODE=true
 fi
+if [ "$ONLY_REVUP" = true ] || [ "$ONLY_REVUP_API" = true ] || [ "$ONLY_REVUP_UI" = true ]; then
+    REVUP_MODE=true
+fi
 
-if [ "$SRE_MODE" = false ] && [ "$AI_ENGINE_MODE" = false ] && [ "$ONTOLOGY_MODE" = false ] && [ "$ONLY_BSSMAGIC" = false ] && [ "$ONLY_OPERATOR" = false ]; then
+if [ "$SRE_MODE" = false ] && [ "$AI_ENGINE_MODE" = false ] && [ "$ONTOLOGY_MODE" = false ] && [ "$REVUP_MODE" = false ] && [ "$ONLY_BSSMAGIC" = false ] && [ "$ONLY_OPERATOR" = false ]; then
     BACKEND_DIR="${BACKEND_DIR:-$(cd "$SCRIPT_DIR/../../nexus-backend" 2>/dev/null && pwd || echo "")}"
     FRONTEND_DIR="${FRONTEND_DIR:-$(cd "$SCRIPT_DIR/../../nexus-ui" 2>/dev/null && pwd || echo "")}"
 fi
@@ -199,11 +217,14 @@ AI_ENGINE_DIR="${AI_ENGINE_DIR:-$(cd "$SCRIPT_DIR/../../nexus-ai-engine" 2>/dev/
 ONTOLOGY_DIR="${ONTOLOGY_DIR:-$(cd "$SCRIPT_DIR/../../nexus-ontology" 2>/dev/null && pwd || echo "")}"
 ONTOLOGY_BACKEND_DIR="${ONTOLOGY_DIR}/backend"
 ONTOLOGY_FRONTEND_DIR="${ONTOLOGY_DIR}/frontend"
+REVUP_DIR="${REVUP_DIR:-$(cd "$SCRIPT_DIR/../../nexus-telco-revup" 2>/dev/null && pwd || echo "")}"
+REVUP_BACKEND_DIR="${REVUP_DIR}/backend"
+REVUP_FRONTEND_DIR="${REVUP_DIR}/frontend"
 
 # ──────────────────────────────────────────────────────────────
 # Validation
 # ──────────────────────────────────────────────────────────────
-if [ "$SRE_MODE" = false ] && [ "$AI_ENGINE_MODE" = false ] && [ "$ONTOLOGY_MODE" = false ] && [ "$ONLY_BSSMAGIC" = false ] && [ "$ONLY_OPERATOR" = false ]; then
+if [ "$SRE_MODE" = false ] && [ "$AI_ENGINE_MODE" = false ] && [ "$ONTOLOGY_MODE" = false ] && [ "$REVUP_MODE" = false ] && [ "$ONLY_BSSMAGIC" = false ] && [ "$ONLY_OPERATOR" = false ]; then
     if [ ! -f "${BACKEND_DIR}/Dockerfile" ]; then
         echo "ERROR: Backend Dockerfile not found at ${BACKEND_DIR}/Dockerfile"
         echo "  Use --backend-dir to specify the nexus-backend directory"
@@ -263,6 +284,18 @@ if [ "$ONTOLOGY_MODE" = true ] || [ "$SKIP_ONTOLOGY" = false ]; then
     fi
 fi
 
+if [ "$REVUP_MODE" = true ] || [ "$SKIP_REVUP" = false ]; then
+    if [ "$SKIP_REVUP_API" != true ] && [ "$ONLY_REVUP_UI" != true ] && [ ! -f "${REVUP_BACKEND_DIR}/Dockerfile" ]; then
+        echo "ERROR: nexus-telco-revup backend Dockerfile not found at ${REVUP_BACKEND_DIR}/Dockerfile"
+        echo "  Use --revup-dir to specify the nexus-telco-revup repository root"
+        exit 1
+    fi
+    if [ "$ONLY_REVUP_UI" = true ] && [ ! -f "${REVUP_FRONTEND_DIR}/Dockerfile" ]; then
+        echo "ERROR: nexus-telco-revup UI Dockerfile not found at ${REVUP_FRONTEND_DIR}/Dockerfile"
+        exit 1
+    fi
+fi
+
 if [ "$SKIP_BSSMAGIC" = false ]; then
     if [ ! -f "${BSSMAGIC_DIR}/Dockerfile" ]; then
         echo "ERROR: BSS Magic Dockerfile not found at ${BSSMAGIC_DIR}/Dockerfile"
@@ -284,8 +317,19 @@ PACKAGE_AI_ENGINE_API=false
 PACKAGE_AI_ENGINE_UI=false
 PACKAGE_ONTOLOGY_API=false
 PACKAGE_ONTOLOGY_UI=false
+PACKAGE_REVUP_API=false
+PACKAGE_REVUP_UI=false
 
-if [ "$ONTOLOGY_MODE" = true ]; then
+if [ "$REVUP_MODE" = true ]; then
+    if [ "$ONLY_REVUP_API" = true ]; then
+        PACKAGE_REVUP_API=true
+    elif [ "$ONLY_REVUP_UI" = true ]; then
+        PACKAGE_REVUP_UI=true
+    else
+        [ "${SKIP_REVUP_API}" = false ] && PACKAGE_REVUP_API=true
+        PACKAGE_REVUP_UI=true
+    fi
+elif [ "$ONTOLOGY_MODE" = true ]; then
     if [ "$ONLY_ONTOLOGY_API" = true ]; then
         PACKAGE_ONTOLOGY_API=true
     elif [ "$ONLY_ONTOLOGY_UI" = true ]; then
@@ -343,6 +387,8 @@ fi
 [ "$PACKAGE_AI_ENGINE_UI" = true ] && TOTAL_STEPS=$((TOTAL_STEPS + 2))
 [ "$PACKAGE_ONTOLOGY_API" = true ] && TOTAL_STEPS=$((TOTAL_STEPS + 2))
 [ "$PACKAGE_ONTOLOGY_UI" = true ] && TOTAL_STEPS=$((TOTAL_STEPS + 2))
+[ "$PACKAGE_REVUP_API" = true ] && TOTAL_STEPS=$((TOTAL_STEPS + 2))
+[ "$PACKAGE_REVUP_UI" = true ] && TOTAL_STEPS=$((TOTAL_STEPS + 2))
 CURRENT_STEP=0
 
 echo "=============================================="
@@ -603,6 +649,43 @@ if [ "$PACKAGE_ONTOLOGY_UI" = true ]; then
     echo "=== [${CURRENT_STEP}/${TOTAL_STEPS}] Saving ${ONTOLOGY_UI_IMAGE} as tar.gz ==="
     docker save "${ONTOLOGY_UI_IMAGE}" | gzip > "${ONTOLOGY_OUTPUT}/nexus-ontology-ui.tar.gz"
     (cd "${ONTOLOGY_OUTPUT}" && sha256sum nexus-ontology-ui.tar.gz >> checksums.sha256)
+    echo "  Done."
+    echo ""
+fi
+
+# ──────────────────────────────────────────────────────────────
+# nexus-telco-revup Images
+# ──────────────────────────────────────────────────────────────
+if [ "$PACKAGE_REVUP_API" = true ] || [ "$PACKAGE_REVUP_UI" = true ]; then
+    mkdir -p "${REVUP_OUTPUT}"
+fi
+
+if [ "$PACKAGE_REVUP_API" = true ]; then
+    CURRENT_STEP=$((CURRENT_STEP + 1))
+    echo "=== [${CURRENT_STEP}/${TOTAL_STEPS}] Building nexus-telco-revup API image: ${REVUP_API_IMAGE} ==="
+    docker build -t "${REVUP_API_IMAGE}" "${REVUP_BACKEND_DIR}"
+    echo "  Done."
+    echo ""
+
+    CURRENT_STEP=$((CURRENT_STEP + 1))
+    echo "=== [${CURRENT_STEP}/${TOTAL_STEPS}] Saving ${REVUP_API_IMAGE} as tar.gz ==="
+    docker save "${REVUP_API_IMAGE}" | gzip > "${REVUP_OUTPUT}/nexus-telco-revup-api.tar.gz"
+    (cd "${REVUP_OUTPUT}" && sha256sum nexus-telco-revup-api.tar.gz >> checksums.sha256)
+    echo "  Done."
+    echo ""
+fi
+
+if [ "$PACKAGE_REVUP_UI" = true ]; then
+    CURRENT_STEP=$((CURRENT_STEP + 1))
+    echo "=== [${CURRENT_STEP}/${TOTAL_STEPS}] Building nexus-telco-revup UI image: ${REVUP_UI_IMAGE} ==="
+    docker build -t "${REVUP_UI_IMAGE}" "${REVUP_FRONTEND_DIR}"
+    echo "  Done."
+    echo ""
+
+    CURRENT_STEP=$((CURRENT_STEP + 1))
+    echo "=== [${CURRENT_STEP}/${TOTAL_STEPS}] Saving ${REVUP_UI_IMAGE} as tar.gz ==="
+    docker save "${REVUP_UI_IMAGE}" | gzip > "${REVUP_OUTPUT}/nexus-telco-revup-ui.tar.gz"
+    (cd "${REVUP_OUTPUT}" && sha256sum nexus-telco-revup-ui.tar.gz >> checksums.sha256)
     echo "  Done."
     echo ""
 fi
